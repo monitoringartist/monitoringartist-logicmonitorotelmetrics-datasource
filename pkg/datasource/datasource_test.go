@@ -25,7 +25,6 @@ var (
 	_ backend.QueryDataHandler      = (*Datasource)(nil)
 	_ backend.CallResourceHandler   = (*Datasource)(nil)
 	_ backend.CheckHealthHandler    = (*Datasource)(nil)
-	_ backend.AdmissionHandler      = (*Datasource)(nil)
 	_ instancemgmt.Instance         = (*Datasource)(nil)
 	_ instancemgmt.InstanceDisposer = (*Datasource)(nil)
 )
@@ -414,111 +413,6 @@ func TestFormatHealthCheckResult(t *testing.T) {
 		errRes, err := formatHealthCheckResult(nil, errors.New("Unauthorized"), tracker)
 		require.NoError(t, err)
 		assert.Equal(t, `Unauthorized - There was an error returned querying the LogicMonitor API: "bad token". Detected LogicMonitor version: 247-3.`, errRes.Message)
-	})
-}
-
-func TestValidateAdmission(t *testing.T) {
-	ds := &Datasource{}
-
-	t.Run("valid JSON ObjectBytes passes", func(t *testing.T) {
-		res, err := ds.ValidateAdmission(context.Background(), &backend.AdmissionRequest{
-			ObjectBytes: []byte(`{"spec":{"jsonData":{"account":"acme","authType":"bearer"},"secureJsonData":{"token":"secret"}}}`),
-		})
-		require.NoError(t, err)
-		assert.True(t, res.Allowed)
-	})
-
-	t.Run("valid protobuf ObjectBytes passes", func(t *testing.T) {
-		wire, err := backend.DataSourceInstanceSettingsToProtoBytes(&backend.DataSourceInstanceSettings{
-			JSONData:                []byte(`{"account":"acme","authType":"bearer"}`),
-			DecryptedSecureJSONData: map[string]string{"token": "secret"},
-			APIVersion:              "v0alpha1",
-		})
-		require.NoError(t, err)
-
-		res, err := ds.ValidateAdmission(context.Background(), &backend.AdmissionRequest{
-			Kind:        (&backend.DataSourceInstanceSettings{}).GVK(),
-			ObjectBytes: wire,
-		})
-		require.NoError(t, err)
-		assert.True(t, res.Allowed)
-	})
-
-	t.Run("invalid protobuf account fails with StatusResult metadata", func(t *testing.T) {
-		wire, err := backend.DataSourceInstanceSettingsToProtoBytes(&backend.DataSourceInstanceSettings{
-			JSONData: []byte(`{"account":"https://acme.logicmonitor.com"}`),
-		})
-		require.NoError(t, err)
-
-		res, err := ds.ValidateAdmission(context.Background(), &backend.AdmissionRequest{
-			Kind:        (&backend.DataSourceInstanceSettings{}).GVK(),
-			ObjectBytes: wire,
-		})
-		require.NoError(t, err)
-		assert.False(t, res.Allowed)
-		require.NotNil(t, res.Result)
-		assert.Equal(t, "Failure", res.Result.Status)
-		assert.Equal(t, "BadRequest", res.Result.Reason)
-		assert.Equal(t, int32(http.StatusBadRequest), res.Result.Code)
-		assert.Contains(t, res.Result.Message, `Enter only "acme"`)
-	})
-
-	t.Run("invalid account in ObjectBytes fails", func(t *testing.T) {
-		res, err := ds.ValidateAdmission(context.Background(), &backend.AdmissionRequest{
-			ObjectBytes: []byte(`{"jsonData":{"account":"https://acme.logicmonitor.com"}}`),
-		})
-		require.NoError(t, err)
-		assert.False(t, res.Allowed)
-		require.NotNil(t, res.Result)
-		assert.Equal(t, int32(http.StatusBadRequest), res.Result.Code)
-		assert.Contains(t, res.Result.Message, `Enter only "acme"`)
-	})
-
-	t.Run("missing credentials in ObjectBytes fails", func(t *testing.T) {
-		res, err := ds.ValidateAdmission(context.Background(), &backend.AdmissionRequest{
-			ObjectBytes: []byte(`{"jsonData":{"account":"acme","authType":"bearer"}}`),
-		})
-		require.NoError(t, err)
-		assert.False(t, res.Allowed)
-		require.NotNil(t, res.Result)
-		assert.Equal(t, int32(http.StatusBadRequest), res.Result.Code)
-		assert.Contains(t, res.Result.Message, "bearer token is not configured")
-	})
-
-	t.Run("MutateAdmission allows empty request", func(t *testing.T) {
-		res, err := ds.MutateAdmission(context.Background(), &backend.AdmissionRequest{})
-		require.NoError(t, err)
-		assert.True(t, res.Allowed)
-	})
-
-	t.Run("MutateAdmission normalizes and preserves protobuf ObjectBytes", func(t *testing.T) {
-		wire, err := backend.DataSourceInstanceSettingsToProtoBytes(&backend.DataSourceInstanceSettings{
-			JSONData:                []byte(`{"account":" ACME ","authType":"bearer"}`),
-			DecryptedSecureJSONData: map[string]string{"token": "secret"},
-			APIVersion:              "v0alpha1",
-		})
-		require.NoError(t, err)
-
-		res, err := ds.MutateAdmission(context.Background(), &backend.AdmissionRequest{
-			Kind:        (&backend.DataSourceInstanceSettings{}).GVK(),
-			ObjectBytes: wire,
-		})
-		require.NoError(t, err)
-		assert.True(t, res.Allowed)
-		require.NotEmpty(t, res.ObjectBytes)
-
-		decoded, err := backend.DataSourceInstanceSettingsFromProto(res.ObjectBytes, "")
-		require.NoError(t, err)
-		assert.JSONEq(t, `{"account":"acme","authType":"bearer"}`, string(decoded.JSONData))
-	})
-
-	t.Run("MutateAdmission normalizes and preserves JSON ObjectBytes", func(t *testing.T) {
-		res, err := ds.MutateAdmission(context.Background(), &backend.AdmissionRequest{
-			ObjectBytes: []byte(`{"spec":{"jsonData":{"portal":"https://ACME.logicmonitor.com","authType":"bearer"},"secureJsonData":{"token":"secret"}}}`),
-		})
-		require.NoError(t, err)
-		assert.True(t, res.Allowed)
-		assert.Contains(t, string(res.ObjectBytes), `"account":"acme"`)
 	})
 }
 
