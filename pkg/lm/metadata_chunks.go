@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 )
@@ -26,12 +27,19 @@ func (c *Client) queryTimeChunkedStrings(
 		return nil, false, nil
 	}
 
-	duration := uint64(end) - uint64(start)
-	if duration <= uint64(metadataChunkDuration) {
+	maxDuration := metadataChunkDuration * int64(maxQueryRangeChunks)
+	if start < 0 && end > math.MaxInt64+start {
+		return nil, true, badDataError(fmt.Errorf(
+			"metadata time range exceeds maximum of %d chunks",
+			maxQueryRangeChunks,
+		))
+	}
+
+	duration := end - start
+	if duration <= metadataChunkDuration {
 		return nil, false, nil
 	}
 
-	maxDuration := uint64(metadataChunkDuration) * uint64(maxQueryRangeChunks)
 	if duration > maxDuration {
 		return nil, true, badDataError(fmt.Errorf(
 			"metadata time range exceeds maximum of %d chunks",
@@ -46,9 +54,8 @@ func (c *Client) queryTimeChunkedStrings(
 
 	var chunks []timeChunk
 	for chunkStart := start; chunkStart < end; {
-		remaining := uint64(end) - uint64(chunkStart)
 		chunkEnd := end
-		if remaining > uint64(metadataChunkDuration) {
+		if end-chunkStart > metadataChunkDuration {
 			chunkEnd = chunkStart + metadataChunkDuration
 		}
 

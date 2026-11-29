@@ -3,7 +3,6 @@ package lm
 import (
 	"context"
 	"math"
-	"math/rand/v2"
 	"net/http"
 	"strconv"
 	"strings"
@@ -110,7 +109,7 @@ func (c *Client) waitForRateLimit(ctx context.Context) error {
 		return nil
 	}
 	// Stagger concurrent waiters slightly without exceeding maxWait.
-	delay := min(wait+rand.N(50*time.Millisecond), maxWait)
+	delay := min(wait+cryptoRandDuration(50*time.Millisecond), maxWait)
 	if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) <= delay {
 		return context.DeadlineExceeded
 	}
