@@ -34,7 +34,7 @@ jobs:
       # GRAFANA_ACCESS_POLICY_TOKEN is a Grafana Cloud access policy token with the
       # plugins:write scope, created at https://grafana.com/orgs/<org>/access-policies
       # and stored as a repository secret. It is used to sign the plugin.
-      - uses: grafana/plugin-actions/build-plugin@2f27a3fa1821583cb64627495d927773646c728f # build-plugin/v2.0.1
+      - uses: grafana/plugin-actions/build-plugin@567c1dd5fdbfd9439d17dec51b056c4a2d60bd19 # build-plugin/v2.0.2
         with:
           policy_token: ${{ secrets.GRAFANA_ACCESS_POLICY_TOKEN }}
           node-version: ${{ steps.versions.outputs.node }}
