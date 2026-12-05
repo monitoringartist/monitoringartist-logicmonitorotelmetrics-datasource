@@ -18,8 +18,8 @@ jobs:
   frontend:
     name: Frontend (typecheck, lint, test, build)
     if: github.triggering_actor == 'jangaraj'
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -47,8 +47,8 @@ jobs:
   backend:
     name: Backend (lint, test, build)
     if: github.triggering_actor == 'jangaraj'
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,8 +95,8 @@ jobs:
   govulncheck:
     name: Go vulnerability check
     if: github.triggering_actor == 'jangaraj'
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,8 +117,8 @@ jobs:
   gosec:
     name: Go security check (gosec)
     if: github.triggering_actor == 'jangaraj'
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,8 +134,8 @@ jobs:
   package:
     name: Package and validate
     needs: [frontend, backend]
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 15
     outputs:
       plugin-id: ${{ steps.metadata.outputs.plugin-id }}
@@ -186,8 +186,8 @@ jobs:
   resolve-versions:
     name: Resolve e2e Grafana versions
     needs: package
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 3
     outputs:
       matrix: ${{ steps.resolve-versions.outputs.matrix }}
@@ -203,8 +203,8 @@ jobs:
   e2e:
     name: e2e grafana@${{ matrix.GRAFANA_IMAGE.version }}
     needs: [package, resolve-versions]
-    #runs-on: ubuntu-latest
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    #runs-on: self-hosted
     timeout-minutes: 20
     strategy:
       fail-fast: false
