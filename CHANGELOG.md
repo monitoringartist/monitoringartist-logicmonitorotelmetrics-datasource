@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases/tag/v1.0.1) (2026-11-29)
+
+**Security fixes:**
+
+- Resolved 8 high-severity `gosec` findings (`G115` in metadata time-range chunking, `G404` in retry/rate-limit jitter, and `G703` in the test mock TLS certificate output path).
+- Added a `gosec` (`-severity high`) security check job to the CI workflow.
+
 ## [1.0.0](https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases/tag/v1.0.0) (2026-11-29)
 
 **Implemented enhancements:**
