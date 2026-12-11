@@ -728,10 +728,11 @@ func generateSelfSignedTLS(certOutPath string) (tls.Certificate, error) {
 	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyBytes})
 
 	if certOutPath != "" {
-		if err := os.MkdirAll(filepath.Dir(certOutPath), 0o755); err != nil {
+		cleanCertOutPath := filepath.Clean(certOutPath)
+		if err := os.MkdirAll(filepath.Dir(cleanCertOutPath), 0o750); err != nil { // #nosec G703 -- TLS_CERT_OUT is an operator-configured path for the test mock server
 			return tls.Certificate{}, err
 		}
-		if err := os.WriteFile(certOutPath, certPEM, 0o644); err != nil { //nolint:gosec
+		if err := os.WriteFile(cleanCertOutPath, certPEM, 0o644); err != nil { // #nosec G306 G703 -- public certificate for test mock; TLS_CERT_OUT is operator-configured
 			return tls.Certificate{}, err
 		}
 	}

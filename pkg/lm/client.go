@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/hex"
@@ -13,7 +14,7 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"math/rand/v2"
+	"math/big"
 	"net/http"
 	"sort"
 	"strconv"
@@ -757,11 +758,22 @@ func retryBackoff(attempt int) time.Duration {
 	return initialRetryBackoff << (attempt - 1)
 }
 
+func cryptoRandDuration(maxDuration time.Duration) time.Duration {
+	if maxDuration <= 0 {
+		return 0
+	}
+	n, err := rand.Int(rand.Reader, big.NewInt(int64(maxDuration)))
+	if err != nil {
+		return 0
+	}
+	return time.Duration(n.Int64())
+}
+
 func jitter(d time.Duration) time.Duration {
 	if d <= 0 {
 		return d
 	}
-	return min(d+rand.N(d/4+1), maxRetryWait)
+	return min(d+cryptoRandDuration(d/4+1), maxRetryWait)
 }
 
 // retryDelay reports how long to wait before retrying a failed response.

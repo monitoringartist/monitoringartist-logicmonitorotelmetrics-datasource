@@ -1,7 +1,7 @@
 {
   "name": "monitoringartist-logicmonitorotelmetrics-datasource",
   "description": "Grafana datasource that queries LogicMonitor OpenTelemetry metrics with PromQL via the LogicMonitor OTel Metrics API",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packageManager": "npm@11.19.0",
   "scripts": {
     "build": "webpack -c ./webpack.config.ts --env production",
