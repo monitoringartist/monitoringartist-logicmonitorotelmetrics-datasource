@@ -4,6 +4,7 @@
 
 **Security fixes:**
 
+- Resolved 6 Go standard library and `golang.org/x/net` vulnerabilities reported by `govulncheck` (`GO-2026-7052`, `GO-2026-7051`, `GO-2026-7049`, `GO-2026-7039`, `GO-2026-7038`, `GO-2026-7037`) by upgrading Go to `1.27.5` and `golang.org/x/net` to `v0.64.0`.
 - Resolved 8 high-severity `gosec` findings (`G115` in metadata time-range chunking, `G404` in retry/rate-limit jitter, and `G703` in the test mock TLS certificate output path).
 - Added a `gosec` (`-severity high`) security check job to the CI workflow.
 
