@@ -1,6 +1,6 @@
 services:
   lm-mock:
-    image: golang:1.27.4
+    image: golang:1.27.5
     working_dir: /src
     command: go run ./tests/lm-mock
     network_mode: 'service:grafana'

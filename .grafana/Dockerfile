@@ -4,7 +4,7 @@
 # Preinstalled development tools for AI agent coding of Grafana plugins (backend and frontend)
 
 ARG ALPINE_VERSION=3.24
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 ARG NODE_VERSION=24.22.2
 ARG UV_VERSION=0.13.9
 
