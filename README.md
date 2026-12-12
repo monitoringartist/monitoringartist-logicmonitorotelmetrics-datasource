@@ -70,6 +70,61 @@ the familiar Prometheus query editor, metrics browser, Explore and dashboards.
 - A LogicMonitor portal with OpenTelemetry metrics.
 - A LogicMonitor API token: either a bearer token or an LMv1 access ID and access key.
 
+## Installation (Grafana OSS)
+
+Release packages (`.zip` archives) are published on the
+[GitHub Releases](https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases) page.
+Replace `<VERSION>` in the commands below with the version you want to install (for example, `1.0.1`).
+
+### 1. Allow loading the unsigned plugin
+
+Grafana blocks unsigned plugins by default. Allow this plugin ID in `grafana.ini`:
+
+```ini
+[plugins]
+allow_loading_unsigned_plugins = monitoringartist-logicmonitorotelmetrics-datasource
+```
+
+Or via environment variable:
+
+```bash
+GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=monitoringartist-logicmonitorotelmetrics-datasource
+```
+
+### 2. Install from the GitHub release URL
+
+#### Using Grafana CLI
+
+```bash
+grafana cli \
+  --pluginUrl https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases/download/v<VERSION>/monitoringartist-logicmonitorotelmetrics-datasource-<VERSION>.zip \
+  plugins install monitoringartist-logicmonitorotelmetrics-datasource
+```
+
+Restart the Grafana server after installing the plugin.
+
+#### Using Docker (`GF_INSTALL_PLUGINS`)
+
+Pass the GitHub package URL and plugin ID in `<url>;<plugin-id>` format together with
+`GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS`:
+
+```yaml
+services:
+  grafana:
+    image: grafana/grafana-oss:latest
+    environment:
+      - GF_INSTALL_PLUGINS=https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases/download/v<VERSION>/monitoringartist-logicmonitorotelmetrics-datasource-<VERSION>.zip;monitoringartist-logicmonitorotelmetrics-datasource
+      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=monitoringartist-logicmonitorotelmetrics-datasource
+```
+
+#### Manual installation
+
+1. Download `monitoringartist-logicmonitorotelmetrics-datasource-<VERSION>.zip` from
+   [GitHub Releases](https://github.com/monitoringartist/monitoringartist-logicmonitorotelmetrics-datasource/releases).
+2. Extract the archive into your Grafana plugins directory (typically `/var/lib/grafana/plugins`).
+3. Ensure `allow_loading_unsigned_plugins` includes `monitoringartist-logicmonitorotelmetrics-datasource` and restart
+   Grafana.
+
 ## Configuration
 
 Go to **Connections > Data sources > Add new data source** and select **LogicMonitor OTel Metrics**.
